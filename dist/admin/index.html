@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>홈페이지 관리 | ㈜에스에프컴퍼니</title>
+<link rel="stylesheet" href="/admin/admin.css"><script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="brand"><img src="/assets/s1-2.jpg" alt="">㈜에스에프컴퍼니</a><a href="/" target="_blank" rel="noopener">홈페이지 보기 ↗</a><button id="logout" hidden>나가기</button></div></header>
+<main class="wrap">
+<section id="login">
+<div class="cover"><small>SPECIAL FORCE COMPANY</small><h1>홈페이지 관리</h1><p>행사 사진을 정리하고<br>회사 소식을 직접 업데이트하세요.</p></div>
+<div class="access"><h2>관리자 로그인</h2><p>홈페이지 저장소에 쓰기 권한이 있는<br>관리자 전용입니다.</p>
+<form id="auth"><label>GitHub 관리 키<input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="primary">로그인</button></form>
+<p id="login-msg" role="alert"></p>
+<details><summary>처음 사용하시나요?</summary>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=SFC-editor&amp;target_name=sugishimter-hue&amp;contents=write&amp;expires_in=30" target="_blank" rel="noopener noreferrer">GitHub 관리 키 발급 페이지 ↗</a>를 엽니다.</li><li>Only select repositories에서 <b>sf-company</b>만 선택하세요.</li><li>Contents를 Read and write로 설정하고 유효기간을 확인한 뒤 Generate token을 누르세요.</li><li>발급한 키를 안전하게 보관하고 위 칸에 입력하세요. 키는 GitHub로만 전송하고 이 페이지에 저장하지 않습니다.</li></ol></details>
+<button class="ghost" id="demo">로그인 없이 연습하기 →</button></div>
+</section>
+<section id="desk" hidden>
+<div class="heading"><div><small id="identity"></small><h1>홈페이지 관리</h1></div><div class="row"><button id="preview">미리보기</button><button class="primary" id="publish">변경사항 게시</button></div></div>
+<p id="status" role="status"></p>
+<div class="tabs"><button id="photos" aria-pressed="true">행사 사진</button><button id="copy" aria-pressed="false">홈페이지 문구</button></div>
+<div class="layout" id="gallery">
+<aside><button id="new" class="primary">＋ 새 행사 등록</button><h3>행사 목록 <span id="total"></span></h3><div id="list"></div></aside>
+<article><div class="between"><h2 id="editing">새 행사 등록</h2><button id="remove">행사 삭제</button></div>
+<form id="album">
+<label>행사명<input name="title" maxlength="80" required placeholder="예) 시민 체육대회 안전관리"></label>
+<div class="pair"><label>행사일<input name="date" type="date" required></label><label>장소 (선택)<input name="place" maxlength="80" placeholder="행사 장소"></label></div>
+<label>현장 설명 (선택)<textarea name="description" maxlength="400" rows="3" placeholder="현장에서 담당한 업무를 소개해 주세요."></textarea></label>
+<h3>사진 등록 <span id="count"></span></h3>
+<label class="drop" id="drop"><strong>＋ 사진 선택</strong>또는 이곳에 끌어다 놓으세요<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<p class="hint">JPG · PNG · WebP / 장당 20MB 이하 / 행사당 최대 20장<br>긴 쪽 기준 최대 1,800px로 줄여 저장합니다. 첫 사진이 대표입니다. ← 버튼으로 한 칸씩 앞으로 옮길 수 있습니다.</p>
+<div id="thumbs"></div></form></article>
+</div>
+<div class="layout" id="text" hidden><aside id="sections"></aside><article id="fields"></article></div>
+</section></main>
+<dialog id="viewer"><div class="between"><b>게시 전 미리보기</b><button id="close">편집으로 돌아가기 ×</button></div><iframe title="홈페이지 미리보기" sandbox="allow-scripts allow-same-origin"></iframe></dialog>
+<dialog id="confirm"><h2>홈페이지에 게시할까요?</h2><p id="summary"></p><p>게시한 문구와 사진은 공개 GitHub 저장소에 올라갑니다. 홈페이지에서 삭제해도 변경 이력에는 남을 수 있습니다.</p><label class="check"><input type="checkbox" id="consent">얼굴, 차량번호 등 개인정보와 사진 사용 권한을 확인했으며 공개에 동의합니다.</label><div class="row"><button id="cancel">돌아가기</button><button class="primary" id="save" disabled>게시하기</button></div></dialog>
+</body></html>

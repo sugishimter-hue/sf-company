@@ -1,0 +1,24 @@
+#events[hidden],#gallery-link[hidden],#more-events[hidden]{display:none!important}
+#events{background:white;border-top:1px solid #e6e5df}
+#albums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.album{color:var(--ink);border:0;border-bottom:1px solid #d3d8dc;background:none;padding:0 0 20px;text-align:left;align-self:start;overflow-wrap:anywhere}
+.album div{position:relative;background:#edf0f4;overflow:hidden}
+.album img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover;transition:transform .3s}
+.album:hover img{transform:scale(1.035)}
+.album b{position:absolute;right:12px;bottom:12px;background:#0b121bdd;color:white;padding:3px 12px;border-radius:5px;font-size:14px}
+.album small{display:block;margin-top:16px;color:#70542b;font-weight:700}
+.album strong{display:block;font-size:22px;letter-spacing:-.7px}
+.album p{margin:4px 0;color:#536274;white-space:pre-line}
+#more-events{display:block;margin:32px auto 0;border:1px solid #c2c7cb;padding:10px 26px;background:white}
+#lightbox{border:0;padding:12px 18px;width:min(94%,1050px);background:#101a26;color:white;overflow-wrap:anywhere}
+#lightbox::backdrop{background:#070d17dc}
+#lightbox img{display:block;width:100%;height:60vh;object-fit:contain;background:#080e16}
+.album-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.album-bar button{padding:10px 4px;border:none;color:#ffdb9c;background:none;white-space:nowrap}
+.album-bar button:disabled{opacity:.4}
+#lightbox p{margin:0 0 10px;color:#c2cbd3;font-size:15px;white-space:pre-line}
+.admin-link{display:inline-block;padding:2px 6px;color:#dfc695;text-decoration:underline;text-underline-offset:4px}
+main,.details,.foot{overflow-wrap:anywhere}
+@media(min-width:851px) and (max-width:1160px){nav{gap:14px;font-size:14px}.nav{gap:10px;padding-inline:3%}.nav>.btn{display:none}}
+@media(max-width:850px){#albums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#albums{grid-template-columns:1fr}#lightbox img{height:48vh}}

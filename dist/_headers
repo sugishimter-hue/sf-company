@@ -1,0 +1,8 @@
+/admin/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+/content.json
+  Cache-Control: no-cache, must-revalidate
