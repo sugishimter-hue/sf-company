@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <title>홈페이지 관리 | ㈜에스에프컴퍼니</title>
-<link rel="stylesheet" href="/admin/admin.css"><script type="module" src="/admin/admin.js"></script>
+<link rel="stylesheet" href="/admin/admin.css"><script type="module" src="/admin/admin.js?v=2"></script>
 </head>
 <body>
-<header><div class="wrap"><a href="/" class="brand"><img src="/assets/s1-2.jpg" alt="">㈜에스에프컴퍼니</a><a href="/" target="_blank" rel="noopener">홈페이지 보기 ↗</a><button id="logout" hidden>나가기</button></div></header>
+<header><div class="wrap"><a href="/" class="brand"><img src="/assets/s1-2.jpg" alt="">㈜에스에프컴퍼니</a><a href="/" target="_blank" rel="noopener">홈페이지 보기 ↗</a><button id="logout" hidden>로그아웃</button></div></header>
 <main class="wrap">
 <section id="login">
 <div class="cover"><small>SPECIAL FORCE COMPANY</small><h1>홈페이지 관리</h1><p>행사 사진을 정리하고<br>회사 소식을 직접 업데이트하세요.</p></div>
-<div class="access"><h2>관리자 로그인</h2><p>홈페이지 저장소에 쓰기 권한이 있는<br>관리자 전용입니다.</p>
-<form id="auth"><label>GitHub 관리 키<input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="primary">로그인</button></form>
+<div class="access"><h2 id="login-title">관리자 로그인</h2>
+<p id="guidance">관리자 등록 상태를 확인하고 있습니다.</p>
+<form id="auth">
+<label id="code-field" hidden>일회용 등록 코드<input type="password" id="code" autocomplete="off" spellcheck="false" placeholder="전달받은 코드 붙여넣기"></label>
+<label><span id="key-label">비밀번호</span><input type="password" id="key" required maxlength="128" autocomplete="current-password"></label>
+<label id="repeat-field" hidden>비밀번호 확인<input type="password" id="repeat" autocomplete="new-password" maxlength="128"></label>
+<button id="submit" class="primary" disabled>로그인</button></form>
 <p id="login-msg" role="alert"></p>
-<details><summary>처음 사용하시나요?</summary>
-<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=SFC-editor&amp;target_name=sugishimter-hue&amp;contents=write&amp;expires_in=30" target="_blank" rel="noopener noreferrer">GitHub 관리 키 발급 페이지 ↗</a>를 엽니다.</li><li>Only select repositories에서 <b>sf-company</b>만 선택하세요.</li><li>Contents를 Read and write로 설정하고 유효기간을 확인한 뒤 Generate token을 누르세요.</li><li>발급한 키를 안전하게 보관하고 위 칸에 입력하세요. 키는 GitHub로만 전송하고 이 페이지에 저장하지 않습니다.</li></ol></details>
 <button class="ghost" id="demo">로그인 없이 연습하기 →</button></div>
 </section>
 <section id="desk" hidden>
-<div class="heading"><div><small id="identity"></small><h1>홈페이지 관리</h1></div><div class="row"><button id="preview">미리보기</button><button class="primary" id="publish">변경사항 게시</button></div></div>
+<div class="heading"><div><small id="identity"></small><h1>홈페이지 관리</h1></div><div class="row"><button id="change" hidden>비밀번호 변경</button><button id="preview">미리보기</button><button class="primary" id="publish">변경사항 게시</button></div></div>
 <p id="status" role="status"></p>
 <div class="tabs"><button id="photos" aria-pressed="true">행사 사진</button><button id="copy" aria-pressed="false">홈페이지 문구</button></div>
 <div class="layout" id="gallery">
@@ -38,5 +41,12 @@
 <div class="layout" id="text" hidden><aside id="sections"></aside><article id="fields"></article></div>
 </section></main>
 <dialog id="viewer"><div class="between"><b>게시 전 미리보기</b><button id="close">편집으로 돌아가기 ×</button></div><iframe title="홈페이지 미리보기" sandbox="allow-scripts allow-same-origin"></iframe></dialog>
-<dialog id="confirm"><h2>홈페이지에 게시할까요?</h2><p id="summary"></p><p>게시한 문구와 사진은 공개 GitHub 저장소에 올라갑니다. 홈페이지에서 삭제해도 변경 이력에는 남을 수 있습니다.</p><label class="check"><input type="checkbox" id="consent">얼굴, 차량번호 등 개인정보와 사진 사용 권한을 확인했으며 공개에 동의합니다.</label><div class="row"><button id="cancel">돌아가기</button><button class="primary" id="save" disabled>게시하기</button></div></dialog>
-</body></html>
+<dialog id="confirm"><h2>홈페이지에 게시할까요?</h2><p id="summary"></p><p>게시한 문구와 사진은 모든 방문자가 볼 수 있습니다. 삭제한 사진은 홈페이지에서 복구할 수 없으니 원본은 따로 보관하세요.</p><label class="check"><input type="checkbox" id="consent">얼굴, 차량번호 등 개인정보와 사진 사용 권한을 확인했으며 공개에 동의합니다.</label><div class="row"><button id="cancel">돌아가기</button><button class="primary" id="save" disabled>게시하기</button></div></dialog>
+<dialog id="change-dialog"><h2>비밀번호 변경</h2>
+<form id="change-form">
+<label>현재 비밀번호<input id="current" type="password" autocomplete="current-password" required maxlength="128"></label>
+<label>새 비밀번호 (14자 이상)<input id="next" type="password" autocomplete="new-password" minlength="14" maxlength="128" required></label>
+<label>새 비밀번호 확인<input id="verify" type="password" autocomplete="new-password" required maxlength="128"></label>
+<p id="change-msg" role="alert"></p>
+<div class="row"><button type="button" id="back">닫기</button><button class="primary">변경하기</button></div>
+</form></dialog></body></html>

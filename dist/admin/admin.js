@@ -1,5 +1,5 @@
 import {groups,schema,defaults,validPath} from '../model.js';
-import {connect} from './git.js';
+import {connect} from './access.js';
 const $=s=>document.querySelector(s);
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n};
 function button(text,action){const b=el('button',text);b.type='button';b.onclick=action;return b}
@@ -19,8 +19,9 @@ function error(e){return e instanceof TypeError||e.name==='TimeoutError'?'연결
 window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}};
 window.addEventListener('pagehide',()=>{session=null;$('#key').value=''});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-$('#logout').onclick=()=>{
+$('#logout').onclick=async()=>{
  if(dirty&&!confirm('게시하지 않은 변경사항을 버리고 나갈까요?'))return;
+ if(session){try{await session.logout()}catch{alert('서버 연결을 확인할 수 없어 이 화면에서 로그아웃합니다.')}}
  dirty=false;session=null;location.reload();
 };
 async function start(key){
@@ -29,11 +30,11 @@ async function start(key){
   const home=await fetch('/',{cache:'no-store'}).then(r=>r.text());
   initial=defaults(new DOMParser().parseFromString(home.replaceAll('src="assets/', 'src="/assets/'),'text/html'));
   session=key?await connect(key):null;
-  base=session?session.data:await fetch('/content.json',{cache:'no-store'}).then(r=>r.json());
+  base=session?session.data:await fetch('/api/page',{cache:'no-store'}).then(r=>r.json()).then(r=>r.content);
   if(!Array.isArray(base.events)||!base.events.every(e=>e.photos.every(validPath)))throw Error('사진 목록을 확인할 수 없습니다.');
   values={...initial,...base.fields};events=structuredClone(base.events);
-  $('#identity').textContent=session?'관리자 · '+session.login:'연습 모드';
-  $('#publish').disabled=true;
+  $('#identity').textContent=session?'관리자':'연습 모드';
+  $('#change').hidden=!session;$('#publish').disabled=true;
   groups.forEach(([label],i)=>$('#sections').append(button(label,()=>section(i))));
   section(0);choose(null);
   status(session?'편집 후 ‘변경사항 게시’를 눌러야 홈페이지에 반영됩니다.':'연습 모드입니다. 사진과 문구를 미리 볼 수 있으며 실제 게시와 저장은 차단됩니다.');
@@ -41,14 +42,53 @@ async function start(key){
  }catch(e){session=null;msg.textContent=error(e)}
  finally{$('#login').inert=false}
 }
+let first=false;
+async function init(){
+ try{
+  const result=await fetch('/api/status',{cache:'no-store'}).then(r=>r.json());
+  if(typeof result.registered!=='boolean')throw Error();
+  first=!result.registered;
+  $('#code-field').hidden=$('#repeat-field').hidden=!first;
+  $('#code').required=$('#repeat').required=first;
+  $('#submit').disabled=false;
+  if(first){
+   $('#login-title').textContent='관리자 최초 등록';
+   $('#guidance').textContent='일회용 등록 코드와 앞으로 사용할 비밀번호를 입력하세요. 등록 코드는 한 번만 사용됩니다.';
+   $('#key-label').textContent='새 비밀번호 (14자 이상)';
+   $('#key').autocomplete='new-password';
+   $('#submit').textContent='비밀번호 설정 후 로그인';
+  }else $('#guidance').textContent='등록하신 관리자 비밀번호를 입력하세요.';
+ }catch{$('#guidance').textContent='관리 서버를 확인할 수 없습니다. 잠시 후 새로고침하세요.'}
+}
+function checkPassword(a,b){
+ if(a.trim().length<14)return '비밀번호는 14자 이상 입력하세요.';
+ if(a!==b)return '비밀번호가 서로 다릅니다.';
+ return '';
+}
 $('#auth').onsubmit=e=>{
- e.preventDefault();const key=$('#key').value.trim();$('#key').value='';
- if(!['https://sfcompany.co.kr','https://www.sfcompany.co.kr'].includes(location.origin)&&!['localhost','127.0.0.1'].includes(location.hostname)){
-  $('#login-msg').textContent='실제 게시 작업은 https://sfcompany.co.kr/admin/ 에서 진행하세요.';return;
+ e.preventDefault();if($('#submit').disabled)return;
+ const password=$('#key').value,code=first?$('#code').value.trim():'';
+ if(first){
+  const message=checkPassword(password,$('#repeat').value);
+  if(message||!code){$('#login-msg').textContent=message||'등록 코드를 입력하세요.';return}
  }
- if(!/^github_pat_[a-zA-Z0-9_]+$/.test(key)){$('#login-msg').textContent='GitHub에서 발급한 세분화된 관리 키를 입력하세요.';return}
- start(key);
+ $('#key').value=$('#code').value=$('#repeat').value='';
+ start({password,code});
 };
+$('#change').onclick=()=>{$('#change-msg').textContent='';$('#change-dialog').showModal()};
+$('#change-dialog').onclose=()=>$('#change-form').reset();
+$('#back').onclick=()=>$('#change-dialog').close();
+$('#change-form').onsubmit=async e=>{
+ e.preventDefault();
+ const current=$('#current').value,next=$('#next').value;
+ const message=checkPassword(next,$('#verify').value);
+ if(message||current===next){$('#change-msg').textContent=message||'현재와 다른 비밀번호를 입력하세요.';return}
+ $('#change-form').inert=true;
+ try{await session.change(current,next);$('#change-dialog').close();status('비밀번호를 변경했습니다.','success')}
+ catch(err){$('#change-msg').textContent=error(err)}
+ finally{$('#change-form').inert=false}
+};
+init();
 $('#demo').onclick=()=>start('');
 function tab(photos){
  photoMode=photos;$('#gallery').hidden=!photos;$('#text').hidden=photos;
@@ -94,19 +134,13 @@ $('#remove').onclick=()=>{
  if(!current||!confirm('이 행사와 사진을 목록에서 뺄까요? 게시하면 홈페이지에서 사라집니다.'))return;
  events.splice(events.indexOf(current),1);choose(null);changed();
 };
-function source(path){return images.get(path)||'/'+path}
+function source(path){return images.get(path)||'/api/'+path}
 function thumbs(){
  const paths=current?.photos||[];$('#count').textContent=paths.length+' / 20';$('#thumbs').replaceChildren();
  paths.forEach((path,i)=>{
   const box=el('div'),img=el('img'),row=el('div');row.className='row';
   img.alt='행사 사진 '+(i+1);
-  img.onerror=async()=>{
-   img.onerror=null;
-   if(session&&!images.has(path)){
-    try{images.set(path,await session.photo(path));img.src=source(path)}
-    catch{status('사진을 불러오지 못했습니다. 배포 후 다시 확인하세요.','error')}
-   }
-  };
+  img.onerror=()=>status('사진을 불러오지 못했습니다. 인터넷 연결을 확인하세요.','error');
   img.src=source(path);
   const cover=button(i?'대표 지정':'대표',()=>{paths.unshift(paths.splice(i,1)[0]);thumbs();changed()});
   cover.disabled=!i;
@@ -195,13 +229,13 @@ $('#save').onclick=async()=>{
  dialog.close();const content=collect();if(!content)return;
  const before=new Set(base.events.flatMap(e=>e.photos)),after=new Set(events.flatMap(e=>e.photos));
  const uploads=[...after].filter(p=>!before.has(p)).map(p=>[p,images.get(p)]);
- const removed=[...before].filter(p=>!after.has(p));
+
  lock(true);$('#status').scrollIntoView();
  try{
-  await session.publish(content,uploads,removed,status);
+  await session.publish(content,uploads,status);
   base=content;dirty=false;$('#publish').disabled=true;
   events.sort((a,b)=>b.date.localeCompare(a.date));list();
-  status('저장소에 반영했습니다. Cloudflare 배포가 끝나면 홈페이지에서 확인할 수 있습니다.','success');
+  status('홈페이지에 게시했습니다. ‘홈페이지 보기’에서 확인하세요.','success');
  }catch(e){status(error(e),'error')}
  finally{lock(false)}
 };

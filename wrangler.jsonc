@@ -1,0 +1,9 @@
+{
+  "name": "sf-company",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-01",
+  "assets": { "directory": "./dist" },
+  "keep_vars": true,
+  "durable_objects": { "bindings": [{ "name": "OFFICE", "class_name": "CompanyOffice" }] },
+  "migrations": [{ "tag": "office-v1", "new_sqlite_classes": ["CompanyOffice"] }]
+}

@@ -62,3 +62,6 @@ iframe{border:0;width:100%;height:calc(100% - 62px);margin-top:8px}
 }
 #thumbs button{flex:auto;white-space:nowrap}
 @media(max-width:410px){#thumbs{grid-template-columns:1fr}}
+.heading .row{flex-wrap:wrap;gap:8px}.heading .row button{padding:10px 12px}
+#change-msg{color:#a32a13}
+@media(max-width:600px){.heading .row button{padding:9px 8px;font-size:14px}.heading .row{gap:5px}}

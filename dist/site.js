@@ -25,6 +25,7 @@ function apply(data,preview){
  if(f.service6!=='행사기획'){
   const option=$('#inquiry option:nth-child(5)');option.value='행사기획';option.textContent=f.service6;
  }
+ const source=p=>validPath(p)?'/api/'+p:p;
  const albums=(data.events||[]).filter(e=>e.photos?.length&&e.photos.every(p=>validPath(p)||(preview&&p.startsWith('data:image/jpeg;base64,'))));
  if(!albums.length)return;
  $('#events').hidden=$('#gallery-link').hidden=false;
@@ -34,7 +35,7 @@ function apply(data,preview){
   const {photos,title,description,date,place}=selected;
   pos=(pos+dir+photos.length)%photos.length;
   $('#album-title').textContent=title;
-  $('#lightbox img').src=photos[pos];$('#lightbox img').alt=title+' 현장 사진 '+(pos+1);
+  $('#lightbox img').src=source(photos[pos]);$('#lightbox img').alt=title+' 현장 사진 '+(pos+1);
   $('#lightbox span').textContent=(pos+1)+' / '+photos.length;
   $('#lightbox p').textContent=[[date,place].filter(Boolean).join(' · '),description].filter(Boolean).join('\n');
   $('.prev').disabled=$('.next').disabled=photos.length===1;
@@ -45,7 +46,7 @@ function apply(data,preview){
  function add(){
   for(const album of albums.slice(count,count+6)){
    const card=node('button'),cover=node('div'),img=node('img');
-   card.className='album';img.loading='lazy';img.src=album.photos[0];img.alt='';
+   card.className='album';img.loading='lazy';img.src=source(album.photos[0]);img.alt='';
    cover.append(img,node('b',album.photos.length+'장'));
    card.append(cover,node('small',[album.date,album.place].filter(Boolean).join(' · ')),node('strong',album.title),node('p',album.description));
    card.onclick=()=>{selected=album;pos=0;display(0);dialog.showModal()};
@@ -63,5 +64,5 @@ if(window.parent!==window&&location.search==='?preview'){
  });
  parent.postMessage({type:'sfc-ready'},location.origin);
 }else{
- fetch('/content.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>apply(data,false)).catch(err=>console.warn(err,'기본 홈페이지를 표시합니다.'));
+ fetch('/api/page',{cache:'no-store'}).then(r=>r.json()).then(data=>apply(data.content,false)).catch(err=>console.warn(err,'기본 홈페이지를 표시합니다.'));
 }
